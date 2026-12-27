@@ -60,4 +60,4 @@ app.post("/api/auth", passport.authenticate("local"), (req, res) => {
 app.get("/api/auth/status", (req, res) => {
   const user = req.user;
   if (user ? res.json({ data: user }) : res.status(401));
-});
+})

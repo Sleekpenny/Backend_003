@@ -1,6 +1,7 @@
 import { mockUsers } from "../db/mockdata.js";
-import { validationResult } from "express-validator";
+import { matchedData, validationResult } from "express-validator";
 import { User } from "../schemas/user-schema.js";
+import {hashPassword} from "../utils/helpers.js";
 
 const getUsers = (req, res) => {
   res.status(200).json({
@@ -59,14 +60,15 @@ const filterUser = (req, res) => {
      if (!result.isEmpty()) return res.status(439).json({msg:"failed",
         errors: result.array()
      })
+     const validatedData = matchedData(req);
+     validatedData.password = hashPassword(validatedData.password)
      try {
-         const newUser = new User(req.body).save();      
-        return res.status(201).json({msg:"success", data:saveUser});
+         const newUser = await new User(validatedData).save();      
+        return res.status(201).json({msg:"success", data:newUser});
     } catch (e) {
           if (e.code === 11000) return res.status(409).json({ msg: "Username already exists" });
         return res.status(400).json({ msg: "Unable to create user" });
     }
-    //const result = validationResult(req);
   } 
 
 export { getUsers, updateUser, getUser, filterUser, createUser}

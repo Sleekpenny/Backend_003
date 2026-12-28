@@ -1,39 +1,51 @@
+import "dotenv/config";
+import dns from "node:dns";
+dns.setServers(["8.8.8.8", "1.1.1.1"]);
+
+import session from "express-session";
 import express from "express";
 import userRoutes from "./routes/userRoutes.js";
 import cookieParser from "cookie-parser";
-import session from "express-session";
 import authRoutes from "./routes/authRoutes.js";
 import passport from "passport";
 import "./strategies/local-strategy.js";
 import connectDB from "./db/mongoose.js";
+import MongoStore from "connect-mongo";
+import mongoose from "mongoose";
 
 const app = express();
+const PORT = 3000;
 
 app.use(express.json());
-app.use(express.urlencoded());
-
+app.use(express.urlencoded({ extended: true}));
 app.use(cookieParser());
+
+await connectDB();
+
+app.listen(PORT, async () => {    
+  console.log(`Server running on local host ${PORT}`);  
+});
+
 app.use(
   session({
     secret: "penny_enclosed",
-    saveUninitialized: false,
-    resave: false,
+    saveUninitialized: true,
+    resave: true,
     cookie: { 
-      maxAge: 360000,
+      maxAge: 1000 * 60 * 60,
+      httpOnly: true
     },
-  }),
+    store: MongoStore.create({
+        client: mongoose.connection.getClient()
+    }),
+  })
 );
+
 app.use(passport.initialize());
 app.use(passport.session());
 
 app.use("/users", userRoutes);
 app.use("/auth", authRoutes);
-
-const PORT = 3000;
-app.listen(PORT, async () => {
-  console.log(`Server running on local host ${PORT}`);  
-  await connectDB();
-});
 
 app.get("/", (req, res) => {
   req.session.visited = true;

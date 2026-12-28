@@ -1,6 +1,5 @@
 import passport from "passport"
 import { Strategy } from "passport-local"
-import { mockUsers } from "../db/mockdata.js"
 import { User } from "../schemas/user-schema.js";
 import { comparePassword } from "../utils/helpers.js";
 
